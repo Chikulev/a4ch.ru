@@ -96,6 +96,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   body {
@@ -106,7 +107,7 @@
     font-size: 16px;
     line-height: 1.55;
     transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   a { color: inherit; text-decoration: none; }
@@ -540,9 +541,13 @@
   /* Calculator + Receipt */
   .calc-layout {
     display: grid;
-    grid-template-columns: 1.16fr 0.84fr;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
     gap: 24px;
     align-items: start;
+  }
+  .calc-layout > *, .two-col > *, .hero-grid > *, .reviews-panel > *, .b2b-grid > *, .steps-grid > *, .contacts-grid > * {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .panel {
@@ -551,6 +556,8 @@
     border-radius: var(--radius-lg);
     padding: 28px;
     box-shadow: var(--shadow-sm);
+    min-width: 0;
+    max-width: 100%;
   }
 
   .field-group { margin-bottom: 24px; }
@@ -590,6 +597,7 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
+    flex: 1;
   }
   .dropzone-icon {
     width: 38px;
@@ -606,9 +614,8 @@
     font-size: 14px;
     font-weight: 500;
     color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
   .dropzone-sub { font-size: 12.5px; color: var(--ink-secondary); }
   .dropzone-clear {
@@ -1326,13 +1333,13 @@
 
   /* Responsive */
   @media (max-width: 960px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
     .sheet-stage { justify-content: flex-start; }
     .a4-card { max-width: 280px; }
-    .calc-layout, .two-col, .reviews-panel { grid-template-columns: 1fr; }
-    .receipt { position: static; }
-    .contacts-grid { grid-template-columns: repeat(2, 1fr); }
-    .b2b-grid { grid-template-columns: 1fr; }
+    .calc-layout, .two-col, .reviews-panel { grid-template-columns: minmax(0, 1fr); }
+    .receipt { position: static; min-width: 0; max-width: 100%; }
+    .contacts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .b2b-grid { grid-template-columns: minmax(0, 1fr); }
     .spb-pill { display: none; }
   }
 
@@ -1342,11 +1349,57 @@
     section.block { padding: 44px 0; }
     .nav-tabs, .header-cta-desktop { display: none; }
     .burger-btn { display: grid; }
-    .steps-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: minmax(0, 1fr); }
     .hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .service-grid, .toggles-row, .order-meta-grid, .contacts-grid, .delivery-grid { grid-template-columns: 1fr; }
-    .panel, .receipt { padding: 20px; }
+    .service-grid, .toggles-row, .order-meta-grid, .contacts-grid, .delivery-grid { grid-template-columns: minmax(0, 1fr); }
+    .panel, .receipt { padding: 18px; width: 100%; }
+    .dropzone { padding: 14px; flex-wrap: wrap; }
+    .field-label { flex-wrap: wrap; gap: 4px 10px; }
+    .stepper { max-width: 100%; }
+    .stepper-input { width: 76px; }
+    .btn-lg { white-space: normal; text-align: center; height: auto; min-height: 46px; padding: 10px 18px; }
+    .price-table td { padding: 13px 14px; }
+    .reviews-panel { padding: 22px 18px; gap: 24px; }
+    .total-price { font-size: 30px; }
+    .physical-strip { flex-wrap: wrap; gap: 6px 12px; }
     .a4-card { display: none; }
+  }
+
+
+  /* Mobile zero-overflow hardening */
+  html, body { max-width: 100%; overflow-x: clip; }
+  main, section.block, .site-header, .site-footer { max-width: 100%; overflow-x: clip; }
+  .panel, .receipt, .dropzone, .toggle-card, .promo-box, .service-opt, .delivery-opt, .scope-card, .step-card, .b2b-card, .contact-card, .reviews-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .service-opt-top, .receipt-row, .receipt-total-block, .delivery-meter-top, .b2b-points li {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .receipt-sub-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
+
+  @media (max-width: 680px) {
+    h1.display { font-size: clamp(28px, 7.6vw, 38px); overflow-wrap: break-word; }
+    .hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .price-table, .price-table tbody { display: block; width: 100%; }
+    .price-table tr {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      padding: 14px 16px;
+    }
+    .price-table td { display: block; padding: 0; }
+    .price-table td:first-child { flex: 1 1 190px; min-width: 0; }
+    .price-table .p-val { text-align: left; font-size: 14.5px; }
+    .faq-search { min-width: 0; max-width: 100%; width: 100%; }
+    .btn-sub { padding: 0 8px; font-size: 12.5px; min-width: 0; }
+    .receipt-head { flex-wrap: wrap; gap: 6px; }
+    .total-price { font-size: clamp(26px, 8vw, 32px); }
+    .b2b-card { padding: 20px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
